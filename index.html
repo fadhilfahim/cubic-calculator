@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Log Volume Calculator</title>
+
+  <style>
+    :root {
+      --bg: #0f172a;           /* slate-900 */
+      --card: #020617;         /* slate-950 */
+      --accent: #22c55e;       /* green-500 */
+      --muted: #94a3b8;        /* slate-400 */
+      --text: #e5e7eb;         /* gray-200 */
+      --input: #020617;
+      --border: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #020617, #0f172a);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+               env(safe-area-inset-bottom) env(safe-area-inset-left);
+      color: var(--text);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px; /* iPhone 16 Pro Max friendly */
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 30px 60px rgba(0,0,0,.5);
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      margin: 0 0 4px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* Calculator-style display */
+    .display {
+      background: #020617;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .display .label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .display .value {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    /* Inputs behave like calculator fields */
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .input-box {
+      background: var(--input);
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .input-box span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 1.4rem;
+      font-weight: 600;
+      appearance: none;
+    }
+
+    /* Remove arrows on number inputs (mobile friendly) */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Large tap areas */
+    @media (pointer: coarse) {
+      .input-box { padding: 16px; }
+      .input-box input { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h1>Log Volume Calculator</h1>
+    <div class="subtitle">(C² × L) / 2304</div>
+
+    <div class="display">
+      <div class="label">Usable Volume</div>
+      <div class="value" id="result">0′ 0″</div>
+    </div>
+
+    <div class="inputs">
+      <div class="input-box">
+        <span>Length (ft)</span>
+        <input
+          type="number"
+          inputmode="decimal"
+          placeholder="0"
+          id="length"
+          autofocus
+        />
+      </div>
+
+      <div class="input-box">
+        <span>Circumference (in)</span>
+        <input
+          type="number"
+          inputmode="decimal"
+          placeholder="0"
+          id="circumference"
+        />
+      </div>
+    </div>
+
+    <div class="hint">
+      Just type numbers — no buttons, no extra taps
+    </div>
+  </div>
+
+  <script>
+    const len = document.getElementById('length');
+    const circ = document.getElementById('circumference');
+    const result = document.getElementById('result');
+
+    function calculate() {
+      const L = parseFloat(len.value);
+      const C = parseFloat(circ.value);
+
+      if (!L || !C) {
+        result.textContent = "0′ 0″";
+        return;
+      }
+
+      const volume = (C * C * L) / 2304;
+      let feet = Math.floor(volume);
+      let inches = Math.round((volume - feet) * 12);
+
+      if (inches === 12) {
+        feet++;
+        inches = 0;
+      }
+
+      result.textContent = `${feet}′ ${inches}″`;
+    }
+
+    len.addEventListener('input', calculate);
+    circ.addEventListener('input', calculate);
+
+    // Calculator-style flow: Enter jumps to next field
+    len.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && len.value != '') circ.focus();
+    });
+
+    circ.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        len.value = '';
+        circ.value = '';
+        calculate();
+        len.focus();
+      }
+    });
+  </script>
+
+</body>
+</html>
